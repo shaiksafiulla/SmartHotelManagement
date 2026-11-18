@@ -10,10 +10,11 @@
 using System;
 using System.Reflection;
 
+[assembly: Microsoft.Extensions.Configuration.UserSecrets.UserSecretsIdAttribute("c5a06472-06c3-4deb-ad9c-19daac739319")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("SmartHotelApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+37df06358fb8b6accd19ca852d33fe94063a8ee4")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+253d54fd6c70eb22c1b3d800374507113823d83c")]
 [assembly: System.Reflection.AssemblyProductAttribute("SmartHotelApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SmartHotelApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
