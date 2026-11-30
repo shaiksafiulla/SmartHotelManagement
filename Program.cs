@@ -95,10 +95,20 @@ builder.Services.AddOpenApi(options =>
 builder.Services.AddScoped<HotelBookingService>();
 builder.Services.AddScoped<IHotelRepository, HotelRepository>();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ReactFrontend", policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 
 
 var app = builder.Build(); //building
-
+app.UseCors("ReactFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -209,7 +219,4 @@ app.UseHttpsRedirection(); // pipelines
 app.MapControllers();
 app.Run();
 
-// record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-// {
-//     public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-// }
+
