@@ -3,11 +3,11 @@ type HotelStatProps = {
   value: number;
 };
 
-function HotelStat(props: HotelStatProps) {
+function HotelStat({ title, value }: HotelStatProps) {
   return (
     <div>
-      <h3>{props.title}</h3>
-      <p>{props.value}</p>
+      <h3>{title}</h3>
+      <p>{value}</p>
     </div>
   );
 }
