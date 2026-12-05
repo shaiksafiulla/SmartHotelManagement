@@ -6,6 +6,18 @@ import { defineConfig } from "vite";
 import path from "node:path";
 
 export default defineConfig({
+  server: {
+  host: "0.0.0.0",
+  port: 5174,
+  strictPort: true,
+  proxy: {
+    "/api": {
+      target: process.env.VITE_API_PROXY_TARGET || "http://localhost:5263",
+      changeOrigin: true,
+      secure: false,
+    },
+  },
+},
   plugins: [
     react(),
     tailwindcss(),

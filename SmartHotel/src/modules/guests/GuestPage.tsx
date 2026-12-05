@@ -1,9 +1,12 @@
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import GuestForm from "./components/GuestForm";
 import GuestList from "./components/GuestList";
-import { guestService } from "./services/guestService";
+
+import { useGuests } from "./hooks/useGuests";
+import { useSaveGuest } from "./hooks/useSaveGuest";
+import { useDeleteGuest } from "./hooks/useDeleteGuest";
 
 import {
     Dialog,
@@ -28,47 +31,45 @@ import type { Guest, GuestFormData } from "@/types/guest";
 import { toast } from "sonner";
 
 function GuestPage() {
-    // 1. STATE MANAGEMENT
 
-    const [guests, setGuests] = useState<Guest[]>([]);
+    // 1. TANSTACK QUERY - FETCH GUESTS
+
+    const {
+        data: guests = [],
+        isPending: isLoading,
+        isError,
+        error,
+        refetch,
+    } = useGuests();
+
+    // 2. TANSTACK MUTATIONS
+
+    const saveGuestMutation = useSaveGuest();
+    const deleteGuestMutation = useDeleteGuest();
+
+    const isDeleting = deleteGuestMutation.isPending;
+
+    // 3. LOCAL UI STATE
+
     const [searchTerm, setSearchTerm] = useState("");
 
     const [isGuestDialogOpen, setIsGuestDialogOpen] = useState(false);
     const [selectedGuest, setSelectedGuest] = useState<Guest | null>(null);
     const [guestToDelete, setGuestToDelete] = useState<Guest | null>(null);
 
-    const [isLoading, setIsLoading] = useState(true);
-    const [loadError, setLoadError] = useState<string | null>(null);
-    const [isDeleting, setIsDeleting] = useState(false);
-
-    // 2. LOAD GUESTS FROM API
-
-    const loadGuests = useCallback(async () => {
-        try {
-            setIsLoading(true);
-            setLoadError(null);
-
-            const data = await guestService.getAll();
-
-            setGuests(data);
-        } catch (error) {
-            const message =
-                error instanceof Error
-                    ? error.message
-                    : "Unable to load guests.";
-
-            setLoadError(message);
-            toast.error(message);
-        } finally {
-            setIsLoading(false);
-        }
-    }, []);
+    // 4. ERROR NOTIFICATION
 
     useEffect(() => {
-        void loadGuests();
-    }, [loadGuests]);
+        if (isError) {
+            toast.error(
+                error instanceof Error
+                    ? error.message
+                    : "Unable to load guests."
+            );
+        }
+    }, [isError, error]);
 
-    // 3. SEARCH FUNCTIONALITY
+    // 5. SEARCH FUNCTIONALITY
 
     const filteredGuests = guests.filter((guest) => {
         const search = searchTerm.toLowerCase().trim();
@@ -83,37 +84,38 @@ function GuestPage() {
         );
     });
 
-    // 4. OPEN ADD GUEST DIALOG
+    // 6. OPEN ADD GUEST DIALOG
 
     function handleAddGuest() {
         setSelectedGuest(null);
         setIsGuestDialogOpen(true);
     }
 
-    // 5. OPEN EDIT GUEST DIALOG
+    // 7. OPEN EDIT GUEST DIALOG
 
     function handleEdit(guest: Guest) {
         setSelectedGuest(guest);
         setIsGuestDialogOpen(true);
     }
 
-    // 6. SAVE GUEST (CREATE / UPDATE)
+    // 8. SAVE GUEST - CREATE / UPDATE
 
     async function handleSaveGuest(data: GuestFormData) {
         try {
-            if (selectedGuest) {
-                await guestService.update(selectedGuest.id, data);
-                toast.success("Guest updated successfully.");
-            } else {
-                await guestService.create(data);
-                toast.success("Guest created successfully.");
-            }
+            await saveGuestMutation.mutateAsync({
+                guestId: selectedGuest?.id ?? null,
+                data,
+            });
+
+            toast.success(
+                selectedGuest
+                    ? "Guest updated successfully."
+                    : "Guest created successfully."
+            );
 
             setIsGuestDialogOpen(false);
             setSelectedGuest(null);
 
-            // Refresh the list after a successful save.
-            await loadGuests();
         } catch (error) {
             toast.error(
                 error instanceof Error
@@ -123,13 +125,13 @@ function GuestPage() {
         }
     }
 
-    // 7. REQUEST GUEST DELETION
+    // 9. REQUEST GUEST DELETION
 
     function handleDeleteRequest(guest: Guest) {
         setGuestToDelete(guest);
     }
 
-    // 8. CONFIRM GUEST DELETION
+    // 10. CONFIRM GUEST DELETION
 
     async function handleConfirmDelete() {
         if (!guestToDelete) {
@@ -137,27 +139,22 @@ function GuestPage() {
         }
 
         try {
-            setIsDeleting(true);
-
-            await guestService.delete(guestToDelete.id);
+            await deleteGuestMutation.mutateAsync(guestToDelete.id);
 
             toast.success("Guest deleted successfully.");
 
             setGuestToDelete(null);
 
-            await loadGuests();
         } catch (error) {
             toast.error(
                 error instanceof Error
                     ? error.message
                     : "Unable to delete guest."
             );
-        } finally {
-            setIsDeleting(false);
         }
     }
 
-    // 9. RENDER UI
+    // 11. RENDER UI
 
     return (
         <div className="space-y-6">
@@ -206,7 +203,7 @@ function GuestPage() {
                         <p>Loading guests...</p>
                     </div>
 
-                ) : loadError ? (
+                ) : isError ? (
 
                     /* ERROR STATE */
 
@@ -216,11 +213,13 @@ function GuestPage() {
                         </h3>
 
                         <p className="mt-2 text-sm text-red-600">
-                            {loadError}
+                            {error instanceof Error
+                                ? error.message
+                                : "Unable to load guests."}
                         </p>
 
                         <button
-                            onClick={() => void loadGuests()}
+                            onClick={() => void refetch()}
                             className="mt-4 rounded-md bg-red-600 px-4 py-2 text-sm text-white hover:bg-red-700"
                         >
                             Retry
@@ -266,7 +265,7 @@ function GuestPage() {
 
                 ) : (
 
-                    /* GUEST LIST STATE */
+                    /* GUEST LIST */
 
                     <>
                         <p className="text-sm text-gray-500">
@@ -283,7 +282,7 @@ function GuestPage() {
 
             </div>
 
-            {/* Add / Edit Guest Dialog */}
+            {/* ADD / EDIT GUEST DIALOG */}
 
             <Dialog
                 open={isGuestDialogOpen}
@@ -328,7 +327,7 @@ function GuestPage() {
                 </DialogContent>
             </Dialog>
 
-            {/* Delete Guest Confirmation Dialog */}
+            {/* DELETE CONFIRMATION DIALOG */}
 
             <AlertDialog
                 open={guestToDelete !== null}

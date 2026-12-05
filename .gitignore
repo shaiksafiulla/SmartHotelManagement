@@ -21,3 +21,7 @@ Thumbs.db
 .env.*
 !.env.example
 **/appsettings.Development.json
+# Test reports and generated test output
+**/playwright-report/
+**/test-results/
+repository-test-output.txt

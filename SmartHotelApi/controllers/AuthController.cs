@@ -1,11 +1,12 @@
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
+using SmartHotel.Domain.Entities;
 using SmartHotelApi.Models;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using SmartHotelApi.Data;
+using SmartHotel.Infrastructure.Persistence;
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 

@@ -1,9 +1,13 @@
-using SmartHotelApi.Services;
+using SmartHotel.Application.Bookings;
+using SmartHotel.Application.Guests;
+using SmartHotel.Application.Hotels;
+using SmartHotel.Infrastructure.Persistence;
+using SmartHotel.Infrastructure.Persistence.Repositories;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.Extensions.Logging;
-using SmartHotelApi.Data;
+
 using Microsoft.EntityFrameworkCore;
-using SmartHotelApi.Repositories;
+
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
@@ -77,7 +81,7 @@ builder.Services.AddOpenApi(options =>
             };
 
         foreach (var operation in document.Paths.Values
-                     .SelectMany(path => path.Operations))
+             .SelectMany(path => path.Operations ?? []))
         {
             operation.Value.Security ??= [];
 
@@ -134,3 +138,5 @@ app.MapControllers();
 app.Run();
 
 
+
+public partial class Program { }

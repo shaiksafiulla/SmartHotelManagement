@@ -1,0 +1,14 @@
+.git/
+.vscode/
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.vite/
+.env
+.env.*
+!.env.example
+**/appsettings.Development.json
+**/TestResults/
+**/playwright-report/
+**/test-results/

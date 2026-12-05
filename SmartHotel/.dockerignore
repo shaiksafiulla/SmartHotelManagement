@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.vite/
+.git/
+.vscode/
+
+.env
+.env.*
+!.env.example
+
+playwright-report/
+test-results/
+coverage/
+
+npm-debug.log*

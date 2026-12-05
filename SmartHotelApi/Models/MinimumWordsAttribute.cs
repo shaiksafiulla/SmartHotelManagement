@@ -4,7 +4,7 @@ namespace SmartHotelApi.Models;
 
 public class MinimumWordsAttribute : ValidationAttribute
 {
-    public override bool IsValid(object value)
+    public override bool IsValid(object? value)
     {
         if (value is not string text)
             return false;

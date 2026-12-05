@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="SmartHotel.Application/SmartHotel.Application.csproj" />
+  <Project Path="SmartHotel.Domain/SmartHotel.Domain.csproj" />
+  <Project Path="SmartHotel.Infrastructure/SmartHotel.Infrastructure.csproj" />
+  <Project Path="SmartHotelApi.Tests/SmartHotelApi.Tests.csproj" />
+  <Project Path="SmartHotelApi/SmartHotelApi.csproj" />
+</Solution>

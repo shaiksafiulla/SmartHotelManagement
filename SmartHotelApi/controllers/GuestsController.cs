@@ -2,8 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using SmartHotelApi.Models;
-using SmartHotelApi.Services;
+using SmartHotel.Application.Guests.Dtos;
+using SmartHotel.Application.Guests;
 
 namespace SmartHotelApi.Controllers;
 

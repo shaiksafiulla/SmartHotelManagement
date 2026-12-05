@@ -1,0 +1,56 @@
+services:
+
+  test-db:
+    image: postgres:17
+    container_name: smarthotel-test-db
+    environment:
+      POSTGRES_DB: SmartHotelTestDb
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d SmartHotelTestDb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - smarthotel-network
+    profiles:
+      - test
+
+  api-tests:
+    build:
+      context: .
+      dockerfile: SmartHotelApi.Tests/Dockerfile
+    container_name: smarthotel-api-tests
+    environment:
+      ConnectionStrings__HotelDb: "Host=test-db;Port=5432;Database=SmartHotelTestDb;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      Jwt__Key: "SmartHotelIntegrationTestsOnly_Key_2026_UseNotInProduction"
+      Jwt__Issuer: "SmartHotelApi"
+      Jwt__Audience: "SmartHotelApiUsers"
+    depends_on:
+      test-db:
+        condition: service_healthy
+    networks:
+      - smarthotel-network
+    profiles:
+      - test
+
+  frontend-tests:
+    build:
+      context: ./SmartHotel
+      dockerfile: Dockerfile.test
+    container_name: smarthotel-frontend-tests
+    environment:
+      CI: "true"
+      VITE_API_PROXY_TARGET: http://api:8080
+      SMART_HOTEL_USERNAME: admin
+      SMART_HOTEL_PASSWORD: "Admin@123"
+    depends_on:
+      api:
+        condition: service_started
+    networks:
+      - smarthotel-network
+    profiles:
+      - test

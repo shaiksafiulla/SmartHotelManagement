@@ -2,10 +2,12 @@ using Microsoft.AspNetCore.Mvc;
 namespace SmartHotelApi.Controllers;
 
 using Microsoft.EntityFrameworkCore;
-using SmartHotelApi.Models;
-using SmartHotelApi.Repositories;
-using SmartHotelApi.Services;
-using SmartHotelApi.Data;
+using SmartHotel.Domain.Entities;
+using SmartHotel.Application.Bookings.Dtos;
+using SmartHotel.Application.Hotels.Dtos;
+using SmartHotel.Application.Hotels;
+using SmartHotel.Application.Bookings;
+using SmartHotel.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Routing.Tree;
 using Microsoft.AspNetCore.Authorization;
 
